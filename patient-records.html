@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient records — MedBill</title>
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <nav class="patient-subnav" aria-label="Patient menu">
+    <a href="patients.html">All patients</a>
+    <a href="add-patient.html">Add patient</a>
+    <a href="patient-status.html">Status</a>
+    <a href="patient-admission.html">Admission</a>
+    <a href="patient-discharge.html">Discharge</a>
+    <a href="patient-records.html">Records</a>
+    <a href="patient-insurance.html">Insurance</a>
+    <a href="patient-appointments.html">Appointments</a>
+    <a href="patient-history.html">History</a>
+  </nav>
+
+  <header class="page-header">
+    <h1>Patient records</h1>
+    <p>Full patient chart — demographics, clinical info, and billing</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Select patient</h2>
+      <div class="form-group">
+        <label for="rec-patient-select">Patient</label>
+        <select id="rec-patient-select">
+          <option value="">— Select patient —</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card" id="record-detail">
+      <div class="empty-state">
+        <div class="icon"><i data-lucide="clipboard-list" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i></div>
+        <p>Select a patient above to view their full record.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit patient modal -->
+  <div id="edit-patient-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Edit patient</h2>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="ep-name">Full name</label>
+          <input type="text" id="ep-name">
+        </div>
+        <div class="form-group">
+          <label for="ep-dob">Date of birth</label>
+          <input type="date" id="ep-dob">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="ep-gender">Gender</label>
+          <select id="ep-gender">
+            <option value="">—</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ep-phone">Phone</label>
+          <input type="tel" id="ep-phone">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="ep-insurance">Insurance</label>
+          <input type="text" id="ep-insurance">
+        </div>
+        <div class="form-group">
+          <label for="ep-insurance-id">Insurance ID</label>
+          <input type="text" id="ep-insurance-id">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          <label for="ep-room">Room</label>
+          <input type="text" id="ep-room">
+        </div>
+        <div class="form-group">
+          <label for="ep-diagnosis">Diagnosis</label>
+          <input type="text" id="ep-diagnosis">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ep-notes">Notes</label>
+        <textarea id="ep-notes" rows="2"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="ep-cancel" class="btn btn-secondary">Cancel</button>
+        <button id="ep-save" class="btn">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p><a href="patients.html">← Patients list</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/patients.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinicDesk — Medical Billing</title>
+  <meta name="description" content="ClinicDesk unified medical billing management system.">
+  <link rel="stylesheet" href="css/style.css?v=shell">
+  <style>
+    /* ── Shell Layout ── */
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+
+    body.shell-layout {
+      display: flex;
+      height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Sidebar: fixed left column */
+    .shell-sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.1rem 1.25rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex-shrink: 0;
+      z-index: 200;
+      transition: width 0.2s ease;
+    }
+    .shell-sidebar::-webkit-scrollbar { width: 4px; }
+    .shell-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .shell-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Main iframe panel */
+    .shell-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Top header bar inside the shell */
+    .shell-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 2rem;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .shell-topbar .header-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .shell-topbar .profile-avatar {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 0.88rem;
+      font-family: 'Outfit', sans-serif; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+    }
+    .shell-topbar .profile-info { display: flex; flex-direction: column; }
+    .shell-topbar .profile-name {
+      font-size: 0.83rem; font-weight: 700; font-family: 'Outfit', sans-serif;
+      color: var(--text); line-height: 1.2; letter-spacing: -0.01em;
+    }
+    .shell-topbar .profile-role {
+      font-size: 0.7rem; font-weight: 600; color: var(--accent);
+      letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.2rem;
+    }
+    .shell-topbar .profile-role::after {
+      content: "●"; font-size: 0.5rem; animation: pulse-glow 2.5s ease infinite;
+    }
+    .shell-topbar .header-actions { display: flex; align-items: center; gap: 0.4rem; }
+    .shell-topbar .header-btn {
+      width: 36px; height: 36px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-muted); font-size: 0.9rem;
+      transition: all var(--transition);
+    }
+    .shell-topbar .header-btn:hover {
+      background: var(--accent-dim); border-color: var(--border-hover); color: var(--text); transform: translateY(-1px);
+    }
+    .shell-topbar .header-btn-primary {
+      padding: 0 1rem; height: 36px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff; border: none; border-radius: var(--radius-sm);
+      font-weight: 700; font-family: 'Outfit', sans-serif; font-size: 0.8rem;
+      cursor: pointer; display: flex; align-items: center; gap: 0.35rem;
+      transition: all var(--transition);
+      box-shadow: 0 4px 14px rgba(34,197,94,0.3);
+    }
+    .shell-topbar .header-btn-primary:hover {
+      transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,197,94,0.45);
+    }
+
+    /* The content iframe */
+    #main-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      display: block;
+      height: 100%;
+      background: var(--bg);
+    }
+
+    /* Brand */
+    .shell-brand {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+    }
+    .shell-brand::before {
+      content: "+";
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 7px; color: #fff; font-size: 1.1rem;
+      font-weight: 900; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(34,197,94,0.35);
+    }
+    .shell-tagline {
+      font-size: 0.72rem; color: var(--text-muted);
+      margin-bottom: 1.5rem; padding-left: 0.5rem;
+      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+    }
+
+    /* Nav group labels */
+    .nav-group-title {
+      font-size: 0.68rem; font-weight: 700; color: var(--text-muted);
+      letter-spacing: 0.1em; margin: 1.25rem 0 0.4rem 0.5rem;
+      text-transform: uppercase; opacity: 0.7;
+    }
+
+    /* Nav links */
+    .shell-nav-links {
+      list-style: none; display: flex; flex-direction: column; gap: 0.18rem;
+    }
+    .shell-nav-links li { width: 100%; }
+    .shell-nav-links a {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.6rem 0.85rem; color: var(--text-muted);
+      text-decoration: none; font-size: 0.875rem; font-weight: 600;
+      border-radius: var(--radius-sm); transition: all var(--transition);
+      position: relative; cursor: pointer;
+    }
+    .shell-nav-links a:hover {
+      background: rgba(34,197,94,0.08); color: var(--text);
+    }
+    .shell-nav-links a.active {
+      background: var(--accent-dim); color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,0.2);
+    }
+    .shell-nav-links a.active::before {
+      content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 60%; background: var(--accent); border-radius: 0 3px 3px 0;
+    }
+    .shell-nav-links a svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* AI Widget at bottom of sidebar */
+    .shell-ai-widget {
+      margin-top: auto;
+      background: linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.04));
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .shell-ai-widget .ai-title {
+      font-size: 0.73rem; font-weight: 800; color: var(--accent);
+      margin-bottom: 0.2rem; letter-spacing: 0.03em;
+      display: flex; align-items: center; gap: 0.3rem;
+    }
+    .shell-ai-widget .ai-desc {
+      font-size: 0.73rem; color: var(--text-muted);
+      margin-bottom: 0.6rem; line-height: 1.35;
+    }
+    .shell-ai-widget input {
+      width: 100%; padding: 0.42rem 0.65rem;
+      border: 1px solid rgba(34,197,94,0.2); border-radius: 6px;
+      font-size: 0.78rem; font-family: inherit; outline: none;
+      background: rgba(34,197,94,0.05); color: var(--text);
+    }
+    .shell-ai-widget input::placeholder { color: var(--text-muted); }
+    .shell-ai-widget input:focus { border-color: var(--accent); background: rgba(34,197,94,0.08); }
+
+    /* Loading overlay for iframe transitions */
+    .frame-loading {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .frame-loading.visible { opacity: 1; }
+
+    /* Mobile */
+    @media (max-width: 1023px) {
+      .shell-sidebar { width: 100%; min-width: 0; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 0.75rem 1rem; border-right: none; border-bottom: 1px solid var(--border); }
+      body.shell-layout { flex-direction: column; }
+      .shell-main { height: calc(100vh - auto); }
+      .shell-tagline, .nav-group-title, .shell-ai-widget { display: none !important; }
+      .shell-nav-links { flex-direction: row; flex-wrap: wrap; gap: 0.2rem; }
+      .shell-nav-links li { width: auto; }
+      .shell-nav-links a { padding: 0.45rem 0.75rem; font-size: 0.8rem; }
+      .shell-nav-links a.active::before { display: none; }
+    }
+  </style>
+</head>
+<body class="shell-layout">
+
+  <!-- ══ LEFT SIDEBAR ══ -->
+  <aside class="shell-sidebar" id="shell-sidebar">
+    <div class="shell-brand" onclick="navigateTo('dashboard.html')">ClinicDesk</div>
+    <div class="shell-tagline">Unified Billing System</div>
+
+    <!-- MAIN group -->
+    <div class="nav-group-title">MAIN</div>
+    <ul class="shell-nav-links">
+      <li><a href="#" data-page="dashboard.html" id="nav-dashboard">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Dashboard
+      </a></li>
+      <li><a href="#" data-page="claims.html" id="nav-claims">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Claims
+      </a></li>
+      <li><a href="#" data-page="totals.html" id="nav-totals">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Totals
+      </a></li>
+      <li><a href="#" data-page="reports.html" id="nav-reports">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        Reports
+      </a></li>
+    </ul>
+
+    <!-- CLINICAL group -->
+    <div class="nav-group-title">CLINICAL</div>
+    <ul class="shell-nav-links">
+      <li><a href="#" data-page="patients.html" id="nav-patients">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Patients
+      </a></li>
+      <li id="nav-admin-li"><a href="#" data-page="admin.html" id="nav-admin">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Admin
+      </a></li>
+    </ul>
+
+    <!-- UTILITIES group -->
+    <div class="nav-group-title">UTILITIES</div>
+    <ul class="shell-nav-links">
+      <li><a href="#" data-page="user.html" id="nav-user">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a></li>
+      <li><a href="#" data-page="settings.html" id="nav-settings">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a></li>
+      <li style="margin-top:0.75rem;">
+        <a href="#" id="shell-logout-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log out
+        </a>
+      </li>
+    </ul>
+
+    <!-- AI Widget -->
+    <div class="shell-ai-widget">
+      <div class="ai-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        AI ASSISTANT
+      </div>
+      <div class="ai-desc">Real-time analysis and query resolution.</div>
+      <input type="text" id="shell-ai-input" placeholder="Ask anything about claims...">
+    </div>
+  </aside>
+
+  <!-- ══ RIGHT MAIN AREA ══ -->
+  <div class="shell-main">
+    <!-- Top header bar -->
+    <div class="shell-topbar" id="shell-topbar">
+      <div class="header-profile">
+        <div class="profile-avatar" id="shell-avatar">U</div>
+        <div class="profile-info">
+          <span class="profile-name" id="shell-username">Loading...</span>
+          <span class="profile-role" id="shell-role">BILLING OPS ACTIVE</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn" title="Search Patients" onclick="navigateTo('patients.html')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="header-btn" title="Notifications" id="shell-notif-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button class="header-btn" title="Settings" onclick="navigateTo('settings.html')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="header-btn-primary" onclick="navigateTo('claims.html')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Quick Claim
+        </button>
+      </div>
+    </div>
+
+    <!-- The main content iframe -->
+    <iframe id="main-frame" name="main-frame" src="" title="MedBill Content"></iframe>
+  </div>
+
+  <!-- Toast container for shell notifications -->
+  <div id="shell-toast-container" style="position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:10px;max-width:340px;pointer-events:none;"></div>
+
+  <script src="js/db.js"></script>
+  <script>
+    /* ══════════════════════════════════════════
+       SHELL CONTROLLER — index.html
+       All navigation, auth, and sidebar logic
+       lives here. Sub-pages load into #main-frame.
+    ══════════════════════════════════════════ */
+
+    var AUTH_KEY = "mb_auth_session";
+
+    function isLoggedIn() {
+      return sessionStorage.getItem(AUTH_KEY) === "true";
+    }
+    function getUser() {
+      try { return JSON.parse(sessionStorage.getItem("mb_auth_user") || "null"); } catch(e) { return null; }
+    }
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem("mb_auth_user");
+      window.location.href = "login.html";
+    }
+
+    // ── Auth Guard: if not logged in, go to login ──
+    if (!isLoggedIn()) {
+      window.location.replace("login.html");
+    }
+
+    var frame = document.getElementById("main-frame");
+
+    // ── Navigation ──
+    function navigateTo(page) {
+      frame.src = page;
+      updateActiveNav(page);
+      // update URL bar without page reload
+      var url = new URL(window.location.href);
+      url.searchParams.set("page", page);
+      history.pushState({ page: page }, "", url.toString());
+    }
+
+    function updateActiveNav(page) {
+      document.querySelectorAll(".shell-nav-links a[data-page]").forEach(function(a) {
+        var p = a.getAttribute("data-page");
+        var isActive = (p === page) || 
+          (p === "patients.html" && [
+            "patients.html","add-patient.html","patient-status.html",
+            "patient-admission.html","patient-discharge.html","patient-records.html",
+            "patient-insurance.html","patient-appointments.html","patient-history.html"
+          ].indexOf(page) !== -1);
+        a.classList.toggle("active", isActive);
+      });
+    }
+
+    // ── Wire sidebar link clicks ──
+    document.querySelectorAll(".shell-nav-links a[data-page]").forEach(function(a) {
+      a.addEventListener("click", function(e) {
+        e.preventDefault();
+        navigateTo(a.getAttribute("data-page"));
+      });
+    });
+
+    // ── Logout ──
+    document.getElementById("shell-logout-btn").addEventListener("click", function(e) {
+      e.preventDefault();
+      logout();
+    });
+
+    // ── Populate header from session ──
+    (function populateHeader() {
+      var user = getUser();
+      if (!user) return;
+      var initials = user.name ? user.name.split(" ").map(function(n){return n[0];}).join("").slice(0,2).toUpperCase() : "U";
+      document.getElementById("shell-avatar").textContent = initials;
+      document.getElementById("shell-username").textContent = user.name || "User";
+      document.getElementById("shell-role").textContent = user.role === "admin" ? "ADMIN OPS ACTIVE" : "BILLING OPS ACTIVE";
+
+      // Hide admin link for non-admin users
+      if (user.role !== "admin") {
+        var adminLi = document.getElementById("nav-admin-li");
+        if (adminLi) adminLi.style.display = "none";
+      }
+    })();
+
+    // ── Determine initial page ──
+    (function loadInitialPage() {
+      var params = new URLSearchParams(window.location.search);
+      var page = params.get("page") || "dashboard.html";
+      frame.src = page;
+      updateActiveNav(page);
+    })();
+
+    // ── Handle browser back/forward ──
+    window.addEventListener("popstate", function(e) {
+      var page = (e.state && e.state.page) || "dashboard.html";
+      frame.src = page;
+      updateActiveNav(page);
+    });
+
+    // ── AI widget ──
+    document.getElementById("shell-ai-input").addEventListener("keydown", function(e) {
+      if (e.key !== "Enter" || !e.target.value.trim()) return;
+      var text = e.target.value.trim();
+      e.target.value = "";
+      showShellToast("AI Assistant", "Analyzing: \"" + text + "\" — Star Health shows highest clearance rates this month.", "info");
+    });
+
+    // ── Notifications button ──
+    document.getElementById("shell-notif-btn").addEventListener("click", function() {
+      showShellToast("Notifications", "No new notifications at this time.", "info");
+    });
+
+    // ── Shell toast notifications ──
+    function showShellToast(title, message, type) {
+      var container = document.getElementById("shell-toast-container");
+      var toast = document.createElement("div");
+      var colors = { info: "#2b6cb0", success: "#0e6f3b", warning: "#d97706", danger: "#c53030" };
+      var bgs    = { info: "#eff6ff", success: "#f0fdf4", warning: "#fffbeb", danger: "#fff5f5" };
+      toast.style.cssText = "background:" + (bgs[type]||"#fff") + ";border:1px solid rgba(0,0,0,0.08);border-left:4px solid " + (colors[type]||"#2b6cb0") + ";border-radius:12px;padding:0.85rem 1rem;box-shadow:0 8px 30px rgba(0,0,0,0.12);pointer-events:auto;animation:fadeUp 0.3s ease;";
+      toast.innerHTML = '<div style="font-weight:700;font-size:0.82rem;color:#0f172a;margin-bottom:0.2rem;">' + title + '</div><div style="font-size:0.76rem;color:#64748b;line-height:1.35;">' + message + '</div>';
+      container.appendChild(toast);
+      setTimeout(function() {
+        toast.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(12px)";
+        setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 400);
+      }, 5500);
+    }
+    window.showShellToast = showShellToast;
+
+    // ── Real-time simulator: runs in shell so it survives page changes ──
+    (function initRealtimeSimulator() {
+      // Claim status auto-resolver (every 22s)
+      setInterval(function() {
+        var claims = loadClaims();
+        var pending = claims.filter(function(c){ return c.status === "pending"; });
+        if (!pending.length) return;
+        var target = pending[Math.floor(Math.random() * pending.length)];
+        var isPaid = Math.random() < 0.8;
+        var newStatus = isPaid ? "paid" : "denied";
+        updateClaim(target.id, { status: newStatus });
+        showShellToast(
+          "Claim Processed",
+          "Claim <strong>" + target.id + "</strong> for " + target.patientName + " has been " + newStatus.toUpperCase() + " by " + target.insurance + " (\u20b9" + (target.amount||0).toLocaleString("en-IN") + ").",
+          isPaid ? "success" : "danger"
+        );
+        // Notify child frame to refresh its data
+        try {
+          if (frame.contentWindow && frame.contentWindow.refreshCurrentPageData) {
+            frame.contentWindow.refreshCurrentPageData();
+          }
+        } catch(e) {}
+      }, 22000);
+
+      // New patient check-in (every 45s)
+      setInterval(function() {
+        var indianNames = [
+          {name:"Rahul Verma",gender:"Male"},{name:"Ananya Sen",gender:"Female"},
+          {name:"Vikram Malhotra",gender:"Male"},{name:"Neha Gupta",gender:"Female"},
+          {name:"Siddharth Rao",gender:"Male"},{name:"Kajal Patel",gender:"Female"},
+          {name:"Arjun Singh",gender:"Male"},{name:"Divya Nair",gender:"Female"}
+        ];
+        var rnd = indianNames[Math.floor(Math.random() * indianNames.length)];
+        var insurances = ["Star Health","LIC India","ICICI Lombard","HDFC ERGO","Niva Bupa"];
+        var diagnoses = ["Fever assessment","Hypertension follow-up","Diabetes screening","Minor surgical follow-up","Orthopedic consultation"];
+        var newP = {
+          name: rnd.name, gender: rnd.gender,
+          dob: "19" + (70+Math.floor(Math.random()*25)) + "-" + String(1+Math.floor(Math.random()*11)).padStart(2,"0") + "-" + String(1+Math.floor(Math.random()*28)).padStart(2,"0"),
+          insurance: insurances[Math.floor(Math.random()*insurances.length)],
+          insuranceId: "IN-" + Math.floor(100000+Math.random()*900000),
+          status: Math.random()<0.3?"admitted":"outpatient",
+          room: Math.random()<0.3?"Room "+(100+Math.floor(Math.random()*200)):"—",
+          diagnosis: diagnoses[Math.floor(Math.random()*diagnoses.length)],
+          phone: "+91 98765 "+Math.floor(10000+Math.random()*90000),
+        };
+        var patient = addPatient(newP);
+        showShellToast("Patient Admitted","New patient <strong>" + patient.name + "</strong> registered as " + patient.status.toUpperCase() + ".","info");
+        setTimeout(function() {
+          var services = [
+            {desc:"General Consultation",amount:1500},{desc:"Complete Blood Count",amount:2200},
+            {desc:"ECG Monitoring",amount:4500},{desc:"X-Ray Chest",amount:3500},{desc:"Pharmacy Dispense",amount:1800}
+          ];
+          var serv = services[Math.floor(Math.random()*services.length)];
+          var claim = addClaim({
+            patientId:patient.id, patientName:patient.name,
+            serviceDate:today(), amount:serv.amount, service:serv.desc,
+            icdCode:"Z"+(10+Math.floor(Math.random()*80))+".0", insurance:patient.insurance
+          });
+          showShellToast("Claim Filed","Auto-submitted claim <strong>" + claim.id + "</strong> (\u20b9" + claim.amount.toLocaleString("en-IN") + ") for " + patient.name + ".","warning");
+          try {
+            if (frame.contentWindow && frame.contentWindow.refreshCurrentPageData) {
+              frame.contentWindow.refreshCurrentPageData();
+            }
+          } catch(e) {}
+        }, 4500);
+        try {
+          if (frame.contentWindow && frame.contentWindow.refreshCurrentPageData) {
+            frame.contentWindow.refreshCurrentPageData();
+          }
+        } catch(e) {}
+      }, 45000);
+    })();
+
+    // ── Allow child pages to call shell functions ──
+    window.shellNavigateTo = navigateTo;
+    window.shellLogout = logout;
+    window.shellUpdateHeader = function(user) {
+      if (!user) return;
+      var initials = user.name ? user.name.split(" ").map(function(n){return n[0];}).join("").slice(0,2).toUpperCase() : "U";
+      document.getElementById("shell-avatar").textContent = initials;
+      document.getElementById("shell-username").textContent = user.name || "User";
+    };
+  </script>
+</body>
+</html>

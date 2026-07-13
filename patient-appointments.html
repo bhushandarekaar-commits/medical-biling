@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient appointments — MedBill</title>
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <nav class="patient-subnav" aria-label="Patient menu">
+    <a href="patients.html">All patients</a>
+    <a href="add-patient.html">Add patient</a>
+    <a href="patient-status.html">Status</a>
+    <a href="patient-admission.html">Admission</a>
+    <a href="patient-discharge.html">Discharge</a>
+    <a href="patient-records.html">Records</a>
+    <a href="patient-insurance.html">Insurance</a>
+    <a href="patient-appointments.html">Appointments</a>
+    <a href="patient-history.html">History</a>
+  </nav>
+
+  <header class="page-header">
+    <h1>Appointments</h1>
+    <p>Schedule and manage patient appointments</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Book appointment -->
+    <section class="card">
+      <h2>Schedule appointment</h2>
+      <form id="apt-form" novalidate>
+        <div class="two-col">
+          <div class="form-group">
+            <label for="apt-patient">Patient</label>
+            <select id="apt-patient" required>
+              <option value="">— Select patient —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="apt-type">Appointment type</label>
+            <input type="text" id="apt-type" placeholder="Follow-up, Billing review, Consultation…">
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label for="apt-date">Date</label>
+            <input type="date" id="apt-date" required>
+          </div>
+          <div class="form-group">
+            <label for="apt-time">Time</label>
+            <input type="time" id="apt-time" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="apt-priority">Priority</label>
+          <select id="apt-priority">
+            <option value="routine">Routine</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">📅 Schedule appointment</button>
+        </div>
+        <div id="apt-alert" style="display:none;margin-top:.75rem;" class="alert"></div>
+      </form>
+    </section>
+
+    <!-- Appointments list -->
+    <section class="card">
+      <h2>Upcoming appointments</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Patient</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Priority</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="appointments-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="patients.html">← Patients</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/patients.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

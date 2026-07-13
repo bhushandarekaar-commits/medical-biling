@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — ClinicDesk Medical Billing</title>
+  <meta name="description" content="Sign in to ClinicDesk — the unified medical billing management system.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container">
+    <header class="auth-header">
+      <a href="login.html" class="nav-brand" style="justify-content:center;font-size:1.6rem;">ClinicDesk</a>
+      <p class="auth-tagline">Unified medical billing — sign in to continue</p>
+    </header>
+
+    <section class="auth-card">
+      <h2 style="margin-bottom:0.25rem;font-size:1.4rem;">Welcome back</h2>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem;">Enter your credentials to access the dashboard</p>
+
+      <div class="auth-hint-box">
+        <strong>🔑 Demo credentials</strong>
+        Admin: admin@medbill.com / Admin123<br>
+        User:&nbsp;&nbsp;user@medbill.com / User123
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email address</label>
+          <input type="email" id="login-email" name="email" placeholder="you@clinic.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <div id="login-alert" style="display:none;" class="alert"></div>
+        <div class="form-actions" style="margin-top:1.25rem;">
+          <button type="submit" class="btn btn-block" id="login-btn">Sign in →</button>
+        </div>
+        <p class="form-hint" style="margin-top:1.1rem;text-align:center;">
+          No account yet? <a href="create-account.html"><strong>Create one</strong></a>
+        </p>
+      </form>
+    </section>
+  </div>
+
+  <footer class="site-footer" style="margin-top:1.5rem;">
+    <p>ClinicDesk · Secure medical billing management · v2.0</p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

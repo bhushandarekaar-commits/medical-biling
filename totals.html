@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing totals — MedBill</title>
+  <meta name="description" content="Live billing totals calculated from all claims.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <header class="page-header">
+    <h1>Billing totals</h1>
+    <p>Live revenue tally — calculated from all claims in the system</p>
+  </header>
+
+  <main class="container">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="calc-total">—</div>
+        <div class="stat-label">Grand total</div>
+      </div>
+      <div class="stat-card stat-card--success">
+        <div class="stat-value" id="calc-paid">—</div>
+        <div class="stat-label">Total paid</div>
+      </div>
+      <div class="stat-card stat-card--warning">
+        <div class="stat-value" id="calc-pending">—</div>
+        <div class="stat-label">Total pending</div>
+      </div>
+      <div class="stat-card stat-card--danger">
+        <div class="stat-value" id="calc-denied">—</div>
+        <div class="stat-label">Total denied</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-toolbar">
+        <h2>All claims</h2>
+        <a href="claims.html" class="btn btn-sm btn-outline">Manage claims →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Patient</th>
+              <th>Service date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="totals-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:#64748b;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="reports.html">Monthly reports →</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

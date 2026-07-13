@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User profile — MedBill</title>
+  <meta name="description" content="Your account details and personal claim activity.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <header class="page-header">
+    <h1>User profile</h1>
+    <p>Your account details and billing activity</p>
+  </header>
+
+  <main class="container">
+    <div class="two-col">
+      <section class="card">
+        <h2>Account info</h2>
+        <div class="profile-row"><span>Name</span><strong id="profile-name">—</strong></div>
+        <div class="profile-row"><span>Email</span><strong id="profile-email">—</strong></div>
+        <div class="profile-row"><span>Role</span><strong id="profile-role">—</strong></div>
+        <div class="profile-row"><span>Department</span><strong id="profile-dept">—</strong></div>
+        <p class="form-hint" style="margin-top:1rem;">
+          <a href="settings.html">Edit settings →</a>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>My stats</h2>
+        <div class="profile-row"><span>Claims in system</span><strong id="profile-claims-total">—</strong></div>
+        <div class="profile-row"><span>Paid</span><strong id="profile-claims-paid">—</strong></div>
+        <div class="profile-row"><span>Pending review</span><strong id="profile-claims-pending">—</strong></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-toolbar">
+        <h2>Recent claims</h2>
+        <a href="claims.html" class="btn btn-sm btn-outline">All claims →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Patient</th>
+              <th>Service date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="my-claims-tbody">
+            <tr><td colspan="4" style="text-align:center;color:#64748b;padding:1.5rem;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="dashboard.html">← Dashboard</a> · <a href="#" data-logout>Log out</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

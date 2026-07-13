@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claims — MedBill</title>
+  <meta name="description" content="Submit, track, and manage all medical billing claims.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <header class="page-header">
+    <h1>Claims</h1>
+    <p>Submit, track, and update all medical billing claims</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Submit new claim -->
+    <section class="card">
+      <h2>Submit new claim</h2>
+      <form id="new-claim-form" novalidate>
+        <div class="two-col">
+          <div class="form-group">
+            <label for="claim-patient-id">Patient</label>
+            <select id="claim-patient-id" required>
+              <option value="">— Select patient —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="claim-service-date">Service date</label>
+            <input type="date" id="claim-service-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="claim-service">Service description</label>
+          <input type="text" id="claim-service" placeholder="e.g. Office visit, lab work, cardiac monitoring" required>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label for="claim-amount">Amount (₹)</label>
+            <input type="number" id="claim-amount" placeholder="0.00" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="claim-icd">ICD-10 code</label>
+            <input type="text" id="claim-icd" placeholder="e.g. Z00.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="claim-insurance">Insurance provider</label>
+          <input type="text" id="claim-insurance" placeholder="Auto-filled from patient">
+          <p class="form-hint" id="claim-insurance-auto"></p>
+        </div>
+        <input type="hidden" id="claim-patient-name-hidden">
+        <div class="form-actions">
+          <button type="submit" class="btn"><i data-lucide="clipboard-list" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i> Submit claim</button>
+        </div>
+        <div id="claim-alert" style="display:none;margin-top:.75rem;" class="alert"></div>
+      </form>
+    </section>
+
+    <!-- Claims list -->
+    <section class="card">
+      <div class="card-toolbar">
+        <h2>All claims</h2>
+      </div>
+      <div class="search-bar">
+        <input type="search" id="claims-search" placeholder="Search by patient, claim ID, service…">
+        <select id="filter-status">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="denied">Denied</option>
+        </select>
+      </div>
+      <div id="claims-msg" style="display:none;" class="alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Claim #</th>
+              <th>Patient</th>
+              <th>Service date</th>
+              <th>Service</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="claims-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:#64748b;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="totals.html">Billing totals →</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/claims.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

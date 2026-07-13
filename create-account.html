@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — ClinicDesk Medical Billing</title>
+  <meta name="description" content="Create a new ClinicDesk account to access medical billing management.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container">
+    <header class="auth-header">
+      <a href="login.html" class="nav-brand" style="justify-content:center;font-size:1.6rem;">ClinicDesk</a>
+      <p class="auth-tagline">Create your account, then go straight to the dashboard</p>
+    </header>
+
+    <section class="auth-card">
+      <h2 style="margin-bottom:0.25rem;font-size:1.4rem;">Create account</h2>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem;">Fill in your details to get started</p>
+
+      <form id="signup-form" novalidate>
+        <div class="form-group">
+          <label for="signup-name">Full name</label>
+          <input type="text" id="signup-name" name="name" placeholder="Jane Doe" autocomplete="name" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email address</label>
+          <input type="email" id="signup-email" name="email" placeholder="you@clinic.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password <span class="form-hint" style="display:inline;">(min. 6 characters)</span></label>
+          <input type="password" id="signup-password" name="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-confirm">Confirm password</label>
+          <input type="password" id="signup-confirm" name="confirm" placeholder="Repeat password" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+          <label for="signup-role">Role</label>
+          <select id="signup-role" name="role">
+            <option value="user">User — submit &amp; view claims</option>
+            <option value="admin">Admin — manage users &amp; reports</option>
+          </select>
+          <p class="form-hint">Choose <strong>Admin</strong> if you need access to the Admin panel.</p>
+        </div>
+        <div id="signup-alert" style="display:none;" class="alert"></div>
+        <div class="form-actions" style="margin-top:1.25rem;">
+          <button type="submit" class="btn btn-block">Create account →</button>
+        </div>
+        <p class="form-hint" style="margin-top:1.1rem;text-align:center;">
+          Already have an account? <a href="login.html"><strong>Sign in</strong></a>
+        </p>
+      </form>
+    </section>
+  </div>
+
+  <footer class="site-footer" style="margin-top:1.5rem;">
+    <p><a href="login.html">← Back to sign in</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

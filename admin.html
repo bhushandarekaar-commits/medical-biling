@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin panel — MedBill</title>
+  <meta name="description" content="Admin panel — manage users, roles, and system-wide billing settings.">
+  <link rel="stylesheet" href="css/style.css?v=light">
+</head>
+<body>
+
+  <nav class="main-nav">
+    <a href="dashboard.html" class="nav-brand">MedBill</a>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="claims.html">Claims</a></li>
+      <li><a href="patients.html">Patients</a></li>
+      <li><a href="totals.html">Totals</a></li>
+      <li><a href="reports.html">Reports</a></li>
+      <li><a href="user.html">Profile</a></li>
+      <li><a href="admin.html">Admin</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+    <div class="nav-auth"></div>
+  </nav>
+
+  <header class="page-header">
+    <h1>Admin panel</h1>
+    <p>Manage users, roles, and system-wide billing settings</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Stats -->
+    <div class="stats-grid" id="admin-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="admin-count-staff">—</div>
+        <div class="stat-label">Staff users</div>
+      </div>
+      <div class="stat-card stat-card--warning">
+        <div class="stat-value" id="admin-count-admins">—</div>
+        <div class="stat-label">Administrators</div>
+      </div>
+      <div class="stat-card stat-card--danger">
+        <div class="stat-value" id="admin-count-denied">—</div>
+        <div class="stat-label">Denied claims</div>
+      </div>
+      <div class="stat-card stat-card--success">
+        <div class="stat-value" id="admin-count-patients">—</div>
+        <div class="stat-label">Total patients</div>
+      </div>
+    </div>
+
+    <!-- User management -->
+    <section class="card">
+      <div class="card-toolbar">
+        <h2>User management</h2>
+        <button id="add-user-btn" class="btn btn-sm">+ Add user</button>
+      </div>
+      <div id="admin-msg" style="display:none;" class="alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:#64748b;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admin quick actions -->
+    <section class="card">
+      <h2>Admin actions</h2>
+      <div class="form-actions">
+        <a href="reports.html" class="btn"><i data-lucide="bar-chart-2" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i> System reports</a>
+        <a href="settings.html" class="btn btn-secondary"><i data-lucide="settings" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i> Global settings</a>
+        <a href="totals.html" class="btn btn-outline"><i data-lucide="circle-dollar-sign" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i> Revenue totals</a>
+        <a href="claims.html" class="btn btn-outline"><i data-lucide="clipboard-list" style="width: 1em; height: 1em; vertical-align: text-bottom;"></i> All claims</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add user modal -->
+  <div id="add-user-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Add new user</h2>
+      <div class="form-group">
+        <label for="new-user-name">Full name</label>
+        <input type="text" id="new-user-name" placeholder="Jane Doe">
+      </div>
+      <div class="form-group">
+        <label for="new-user-email">Email</label>
+        <input type="email" id="new-user-email" placeholder="jane@clinic.com">
+      </div>
+      <div class="form-group">
+        <label for="new-user-password">Password</label>
+        <input type="password" id="new-user-password" placeholder="Min. 6 characters">
+      </div>
+      <div class="form-group">
+        <label for="new-user-role">Role</label>
+        <select id="new-user-role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="new-user-dept">Department</label>
+        <input type="text" id="new-user-dept" placeholder="Billing">
+      </div>
+      <div id="add-user-alert" style="display:none;" class="alert"></div>
+      <div class="modal-actions">
+        <button id="add-user-cancel" class="btn btn-secondary">Cancel</button>
+        <button id="add-user-save" class="btn">Add user</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p><a href="dashboard.html">← Dashboard</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  (function initAdmin() {
+    function renderStats() {
+      var users    = loadUsers();
+      var claims   = loadClaims();
+      var patients = loadPatients();
+      setText("admin-count-staff",    users.length);
+      setText("admin-count-admins",   users.filter(function(u){ return u.role==="admin"; }).length);
+      setText("admin-count-denied",   claims.filter(function(c){ return c.status==="denied"; }).length);
+      setText("admin-count-patients", patients.length);
+    }
+
+    function renderUsers() {
+      var tbody = document.getElementById("admin-users-tbody");
+      if (!tbody) return;
+      var users = loadUsers();
+      var me    = getUser();
+      tbody.innerHTML = "";
+      users.forEach(function(u) {
+        var isSelf = me && me.id === u.id;
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td><small style='color:#64748b'>" + esc(u.id) + "</small></td>" +
+          "<td><strong>" + esc(u.name) + "</strong>" + (isSelf ? " <span class='badge badge--admin' style='font-size:.65rem'>You</span>" : "") + "</td>" +
+          "<td>" + esc(u.email) + "</td>" +
+          "<td>" + (u.role === "admin" ? "<span class='badge badge--admin'>Admin</span>" : "<span class='badge badge--user'>User</span>") + "</td>" +
+          "<td>" + esc(u.department || "—") + "</td>" +
+          "<td><span class='badge badge--" + (u.status === "active" ? "active" : "inactive") + "'>" + esc(u.status || "active") + "</span></td>" +
+          "<td><div style='display:flex;gap:.4rem;flex-wrap:wrap;'>" +
+          (!isSelf && u.status === "active"   ? "<button class='btn btn-sm btn-danger'  data-deactivate='" + esc(u.id) + "'>Deactivate</button>" : "") +
+          (!isSelf && u.status !== "active"   ? "<button class='btn btn-sm btn-success' data-activate='"   + esc(u.id) + "'>Activate</button>"   : "") +
+          (!isSelf ? "<button class='btn btn-sm btn-secondary' data-delete-user='" + esc(u.id) + "'>🗑</button>" : "") +
+          "</div></td>";
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderStats();
+    renderUsers();
+
+    /* Action delegation */
+    var tbody = document.getElementById("admin-users-tbody");
+    var msg   = document.getElementById("admin-msg");
+    if (tbody) tbody.addEventListener("click", function(e) {
+      var deactivateBtn = e.target.closest("[data-deactivate]");
+      var activateBtn   = e.target.closest("[data-activate]");
+      var deleteBtn     = e.target.closest("[data-delete-user]");
+      if (deactivateBtn) {
+        var id = deactivateBtn.getAttribute("data-deactivate");
+        updateUser(id, { status: "inactive" });
+        showAlert(msg, "User deactivated.", "warning");
+        renderUsers(); renderStats();
+      }
+      if (activateBtn) {
+        var id = activateBtn.getAttribute("data-activate");
+        updateUser(id, { status: "active" });
+        showAlert(msg, "User activated.", "success");
+        renderUsers(); renderStats();
+      }
+      if (deleteBtn) {
+        var id = deleteBtn.getAttribute("data-delete-user");
+        var u  = getUserById(id);
+        if (!confirm("Permanently delete " + (u ? u.name : id) + "?")) return;
+        deleteUser(id);
+        showAlert(msg, "User deleted.", "success");
+        renderUsers(); renderStats();
+      }
+    });
+
+    /* Add user modal */
+    var modal     = document.getElementById("add-user-modal");
+    var openBtn   = document.getElementById("add-user-btn");
+    var cancelBtn = document.getElementById("add-user-cancel");
+    var saveBtn   = document.getElementById("add-user-save");
+    var addAlert  = document.getElementById("add-user-alert");
+
+    if (openBtn)   openBtn.addEventListener("click",   function() { modal.classList.remove("hidden"); });
+    if (cancelBtn) cancelBtn.addEventListener("click", function() { modal.classList.add("hidden"); });
+    if (modal)     modal.addEventListener("click",     function(e) { if (e.target === modal) modal.classList.add("hidden"); });
+
+    if (saveBtn) saveBtn.addEventListener("click", function() {
+      var name  = document.getElementById("new-user-name").value.trim();
+      var email = document.getElementById("new-user-email").value.trim();
+      var pw    = document.getElementById("new-user-password").value;
+      var role  = document.getElementById("new-user-role").value;
+      var dept  = document.getElementById("new-user-dept").value.trim();
+      if (!name || !email || !pw) {
+        showAlert(addAlert, "Name, email, and password are required.", "danger"); return;
+      }
+      if (pw.length < 6) {
+        showAlert(addAlert, "Password must be at least 6 characters.", "danger"); return;
+      }
+      var result = addUser({ name: name, email: email, password: pw, role: role, department: dept });
+      if (result.error) { showAlert(addAlert, result.error, "danger"); return; }
+      modal.classList.add("hidden");
+      document.getElementById("new-user-name").value = "";
+      document.getElementById("new-user-email").value = "";
+      document.getElementById("new-user-password").value = "";
+      document.getElementById("new-user-dept").value = "";
+      showAlert(msg, "User " + result.name + " (" + result.id + ") added.", "success");
+      renderUsers(); renderStats();
+    });
+
+    function esc(text) {
+      var d = document.createElement("div");
+      d.textContent = text == null ? "" : String(text);
+      return d.innerHTML;
+    }
+  })();
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>
